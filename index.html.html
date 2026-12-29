@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Studio Video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1ec; --card:#ffffff; --ink:#1c1712; --muted:#6f6459;
+  --line:#e3dcd2; --accent:#e85d04; --accent-ink:#ffffff; --accent-soft:#fdeadd;
+  --ok:#177245; --err:#b3261e; --field:#fbf9f6; --shadow:0 10px 30px rgba(60,35,10,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14110e; --card:#1f1a15; --ink:#f3ede4; --muted:#a89a89;
+    --line:#352c22; --accent:#ff7a1a; --accent-ink:#1c1005; --accent-soft:#3a2413;
+    --ok:#4cc38a; --err:#ff8a80; --field:#171310; --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 60px}
+.lede{font-size:15px;color:var(--muted);margin:4px 2px 14px;max-width:640px}
+.lede strong{color:var(--ink)}
+.layout{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+@media(min-width:920px){.layout{grid-template-columns:minmax(0,1fr) 380px}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+.step h2{font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+  border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:900;font-size:16px;flex:none}
+.step .sub{color:var(--muted);font-size:13.5px;margin:0 0 12px 40px}
+label.fl{display:block;font-weight:700;font-size:13.5px;margin:12px 0 6px}
+textarea,input[type=text],select{width:100%;background:var(--field);color:var(--ink);
+  border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+  padding:12px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--field);
+  color:var(--ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.btn.big{width:100%;font-size:17px;min-height:56px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.row .btn{flex:1 1 auto}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.status{font-size:14px;font-weight:700;margin-top:12px;min-height:20px}
+.status.ok{color:var(--ok)} .status.err{color:var(--err)}
+.progress{height:10px;background:var(--accent-soft);border-radius:99px;overflow:hidden;margin-top:10px;display:none}
+.progress.show{display:block}
+.progress i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}
+.scene{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:12px;background:var(--field)}
+.scene-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.scene-head .tag{font-weight:900;font-size:13px;background:var(--accent-soft);color:var(--accent);
+  padding:4px 10px;border-radius:99px}
+.scene-head .dur{font-size:12.5px;color:var(--muted);font-weight:700}
+.scene-head .sp{flex:1}
+.icon-btn{width:40px;height:40px;border-radius:11px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:16px;cursor:pointer;font-weight:800;flex:none}
+.scene textarea{min-height:64px;background:var(--card)}
+.scene .imgrow{display:flex;gap:10px;align-items:center;margin-top:10px}
+.scene .thumb{width:44px;height:64px;border-radius:9px;object-fit:cover;background:var(--accent-soft);flex:none}
+.scene select{flex:1;min-width:0}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.swatch{width:52px;height:52px;border-radius:14px;border:3px solid transparent;cursor:pointer;padding:0}
+.swatch.on{border-color:var(--accent);outline:2px solid var(--card);outline-offset:-5px}
+input[type=file]{width:100%;font:inherit;font-size:14px;padding:10px;border:1.5px dashed var(--line);
+  border-radius:12px;background:var(--field);color:var(--ink);min-height:48px}
+input[type=range]{width:100%;height:40px;accent-color:var(--accent)}
+audio{width:100%;margin-top:12px;display:none}
+audio.show{display:block}
+.preview-col{position:sticky;top:10px;z-index:5}
+.preview-card{background:#100d0a;border-radius:20px;padding:12px;box-shadow:var(--shadow)}
+canvas#stage{width:auto;height:62vh;max-width:100%;display:block;margin:0 auto;border-radius:12px;background:#000;object-fit:contain}
+@media(min-width:920px){canvas#stage{height:68vh}}
+.transport{display:flex;align-items:center;gap:10px;margin-top:12px;color:#f3ede4}
+.transport .btn{background:#262019;border-color:#3a2f22;color:#f3ede4;flex:none;min-width:56px}
+.transport .time{font-weight:800;font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.seek{flex:1;height:40px;display:flex;align-items:center;cursor:pointer}
+.seek .track{height:8px;flex:1;background:#3a2f22;border-radius:99px;overflow:hidden}
+.seek .fill{height:100%;width:0;background:var(--accent)}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+summary{font-weight:900;font-size:16px;cursor:pointer;min-height:40px;display:flex;align-items:center}
+details ul{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:14.5px}
+details li{margin:6px 0}
+details strong{color:var(--ink)}
+.warn{background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:12px}
+.dl{display:none;margin-top:12px}
+.dl.show{display:flex}
+video#result{width:100%;border-radius:14px;margin-top:12px;display:none;background:#000;max-height:60vh}
+video#result.show{display:block}
+@media(max-width:919px){
+  .preview-col{top:6px;order:-1}
+  canvas#stage{height:36vh}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="lede"><strong>Scenariu + imagini + voce = video vertical gata de postat</strong> pe Facebook Reels sau TikTok. Totul rulează în browserul tău: fără cont, fără abonament, fără costuri.</p>
+
+  <div class="layout">
+    <div>
+      <section class="step">
+        <h2><span class="num">1</span> Scenariul</h2>
+        <p class="sub">Scrie textul pe scene, cu un rând gol între ele. Fiecare scenă = o idee, citită de voce și afișată ca subtitrare.</p>
+        <label class="fl" for="hook">Titlu / hook (apare mare la început)</label>
+        <input type="text" id="hook" placeholder="Ex.: 42g proteină cu doar 6 lei!">
+        <label class="fl" for="script">Scenariu</label>
+        <textarea id="script" placeholder="Prima scenă, cu hook-ul puternic…&#10;&#10;A doua scenă…&#10;&#10;Finalul, cu îndemn la urmărire."></textarea>
+        <div class="row">
+          <button class="btn primary" id="splitBtn" type="button">Împarte în scene</button>
+          <button class="btn" id="exRo" type="button">Exemplu rețetă (RO)</button>
+          <button class="btn" id="exEn" type="button">Exemplu poveste (EN)</button>
+        </div>
+        <p class="hint" id="estLine"></p>
+        <div id="scenes"></div>
+        <div class="row"><button class="btn" id="addScene" type="button">+ Adaugă scenă</button></div>
+      </section>
+
+      <section class="step">
+        <h2><span class="num">2</span> Imaginile</h2>
+        <p class="sub">Încarcă poze din telefon — se repartizează automat pe scene, în ordine. Fără poze, video-ul folosește fundaluri animate.</p>
+        <input type="file" id="imgInput" accept="image/*" multiple>
+        <p class="hint" id="imgHint">Nicio imagine încărcată încă. Poți schimba imaginea fiecărei scene din lista de la Pasul 1.</p>
+        <label class="fl">Tema fundalului (pentru scenele fără poză)</label>
+        <div class="swatches" id="themes"></div>
+        <p class="hint" id="themeName"></p>
+        <label class="fl" for="format">Format video</label>
+        <select id="format">
+          <option value="720x1280">Vertical 9:16 — 720×1280 (Reels / TikTok)</option>
+          <option value="1080x1920">Vertical 9:16 — 1080×1920 (calitate mare, export mai lent)</option>
+          <option value="1080x1080">Pătrat 1:1 — 1080×1080 (postare Facebook)</option>
+          <option value="1280x720">Orizontal 16:9 — 1280×720 (YouTube)</option>
+        </select>
+        <label class="fl" for="watermark">Numele paginii pe video (opțional)</label>
+        <input type="text" id="watermark" placeholder="Ex.: Proteină pe Buget">
+      </section>
+
+      <section class="step">
+        <h2><span class="num">3</span> Vocea și muzica</h2>
+        <p class="sub">Voci gratuite care rulează pe telefonul tău. La prima folosire, modelul vocii se descarcă o singură dată (38–90 MB) — fă-o pe Wi-Fi.</p>
+        <label class="fl" for="voice">Voce</label>
+        <select id="voice"></select>
+        <div id="uploadVoiceBox" style="display:none">
+          <label class="fl" for="voiceFile">Fișierul tău audio (ex.: din instrumentul „Text în voce”)</label>
+          <input type="file" id="voiceFile" accept="audio/*">
+          <label class="fl" for="splitMode">Cum împart scenele pe durata vocii?</label>
+          <select id="splitMode">
+            <option value="text">După lungimea textului fiecărei scene</option>
+            <option value="equal">Egal între scene</option>
+          </select>
+          <p class="hint" id="voiceFileHint"></p>
+        </div>
+        <label class="fl" for="speed">Viteza vocii: <span id="speedVal">1,00×</span></label>
+        <input type="range" id="speed" min="0.8" max="1.3" step="0.05" value="1">
+        <div class="row">
+          <button class="btn primary" id="genVoice" type="button">Generează vocea</button>
+          <button class="btn" id="stopVoice" type="button" style="display:none">Oprește</button>
+        </div>
+        <div class="progress" id="voiceProg"><i></i></div>
+        <p class="status" id="voiceStatus"></p>
+        <audio id="voicePlayer" controls></audio>
+        <a class="btn dl" id="voiceDl" href="#" download="voce.wav">⬇ Descarcă voiceover-ul (WAV)</a>
+
+        <label class="fl" for="musicFile">Muzică de fundal (opțional, fișierul tău)</label>
+        <input type="file" id="musicFile" accept="audio/*">
+        <p class="hint" id="musicHint">Folosește muzică fără drepturi de autor sau din biblioteca Facebook/TikTok, ca să nu-ți fie blocat video-ul.</p>
+        <label class="fl" for="musicVol">Volum muzică: <span id="musicVolVal">15%</span></label>
+        <input type="range" id="musicVol" min="0" max="0.6" step="0.01" value="0.15">
+      </section>
+
+      <section class="step">
+        <h2><span class="num">4</span> Exportul</h2>
+        <p class="sub">Verifică previzualizarea, apoi exportă. Fișierul se salvează pe telefon, gata de postat.</p>
+        <div class="warn"><strong>Important:</strong> exportul durează cât video-ul (se înregistrează în timp real). Ține pagina deschisă și ecranul aprins până se termină.</div>
+        <div class="row">
+          <button class="btn primary big" id="exportBtn" type="button">🎬 Exportă video-ul</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="stopExport" type="button" style="display:none">Oprește exportul</button>
+        </div>
+        <div class="progress" id="expProg"><i></i></div>
+        <p class="status" id="expStatus"></p>
+        <video id="result" controls playsinline></video>
+        <a class="btn primary big dl" id="videoDl" href="#" download="video.mp4">⬇ Descarcă video-ul</a>
+      </section>
+
+      <details>
+        <summary>Cum fac un Reel bun?</summary>
+        <ul>
+          <li><strong>Hook cu cifre în primele 2 secunde:</strong> „42g proteină cu 6 lei” oprește degetul din scroll mai bine decât „Salut, azi gătim…”.</li>
+          <li><strong>O idee per scenă,</strong> propoziții scurte. Dacă o scenă are mai mult de ~25 de cuvinte, împarte-o în două.</li>
+          <li><strong>Subtitrări mari:</strong> majoritatea privesc fără sunet la început — textul de pe ecran trebuie să spună povestea singur.</li>
+          <li><strong>20–45 de secunde</strong> e lungimea dulce pentru rețete și povești scurte.</li>
+          <li><strong>Final cu motiv de comentariu:</strong> o întrebare simplă („Tu cu ce ai înlocui carnea?”) aduce mai mult decât „dă follow”.</li>
+          <li>Postează, apoi răspunde repede la primele comentarii — ajută distribuirea.</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="preview-col">
+      <div class="preview-card">
+        <canvas id="stage" width="720" height="1280"></canvas>
+        <div class="transport">
+          <button class="btn" id="playBtn" type="button" aria-label="Redă sau pauză">▶</button>
+          <div class="seek" id="seek"><div class="track"><div class="fill" id="seekFill"></div></div></div>
+          <span class="time" id="timeLabel">0:00 / 0:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function fmtT(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
+function mb(n){ return (n/1048576).toFixed(1).replace(".",",")+" MB"; }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+var VOICES = [
+  { group:"Română — gratuit", items:[
+    { engine:"piper", id:"ro_RO-mihai-medium", name:"Mihai — masculin, natural (Piper)" },
+    { engine:"mms", id:"mms-ron", name:"Voce MMS — experimentală" }
+  ]},
+  { group:"English — Kokoro (foarte natural, gratuit)", items:[
+    { engine:"kokoro", id:"af_heart", name:"Heart — female, US, warm" },
+    { engine:"kokoro", id:"af_bella", name:"Bella — female, US" },
+    { engine:"kokoro", id:"af_nicole", name:"Nicole — female, US, soft" },
+    { engine:"kokoro", id:"am_michael", name:"Michael — male, US" },
+    { engine:"kokoro", id:"am_fenrir", name:"Fenrir — male, US, deep" },
+    { engine:"kokoro", id:"bf_emma", name:"Emma — female, UK" },
+    { engine:"kokoro", id:"bm_george", name:"George — male, UK" }
+  ]},
+  { group:"English — Piper (gratuit)", items:[
+    { engine:"piper", id:"en_US-lessac-medium", name:"Lessac — female, US (Piper)" },
+    { engine:"piper", id:"en_US-amy-medium", name:"Amy — female, US (Piper)" },
+    { engine:"piper", id:"en_US-ryan-medium", name:"Ryan — male, US (Piper)" },
+    { engine:"piper", id:"en_GB-cori-medium", name:"Cori — female, UK (Piper)" },
+    { engine:"piper", id:"en_GB-alan-medium", name:"Alan — male, UK (Piper)" }
+  ]},
+  { group:"Vocea ta", items:[
+    { engine:"upload", id:"upload", name:"Încarc vocea mea (fișier audio)" }
+  ]}
+];
+
+var THEMES = [
+  { name:"Portocaliu cald", a:"#7a2400", b:"#e85d04", c:"#ffb703", sw:"linear-gradient(135deg,#7a2400,#e85d04,#ffb703)" },
+  { name:"Verde proaspăt", a:"#0b3d2e", b:"#1b7a4d", c:"#a7e8bd", sw:"linear-gradient(135deg,#0b3d2e,#1b7a4d,#a7e8bd)" },
+  { name:"Albastru noapte", a:"#0a1633", b:"#1d4e89", c:"#7fd1f0", sw:"linear-gradient(135deg,#0a1633,#1d4e89,#7fd1f0)" },
+  { name:"Violet", a:"#2a0a4a", b:"#6d28a8", c:"#f0a6ff", sw:"linear-gradient(135deg,#2a0a4a,#6d28a8,#f0a6ff)" },
+  { name:"Negru-auriu", a:"#0d0b08", b:"#3a2c14", c:"#f5c542", sw:"linear-gradient(135deg,#0d0b08,#3a2c14,#f5c542)" },
+  { name:"Roz aprins", a:"#4a0a2a", b:"#c2185b", c:"#ffb3d1", sw:"linear-gradient(135deg,#4a0a2a,#c2185b,#ffb3d1)" }
+];
+
+var state = {
+  scenes: [],            /* {text, img} img = index sau -1 */
+  images: [],            /* {url, el, name} */
+  theme: 0,
+  voiceSegs: null,       /* [{samples, sampleRate, dur}] per scenă */
+  voiceKey: "",
+  uploadBuf: null,       /* AudioBuffer */
+  musicBuf: null,
+  musicName: ""
+};
+
+var EXAMPLE_RO = {
+  hook: "42g proteină cu doar 6 lei!",
+  voice: "piper:ro_RO-mihai-medium",
+  scenes: [
+    "42 de grame de proteină, cu doar 6 lei. Uite cum.",
+    "Ai nevoie de 200 de grame de piept de pui, un ou și 100 de grame de brânză slabă.",
+    "Tai puiul cuburi, îl condimentezi bine și îl prăjești 6 minute, până se rumenește.",
+    "Adaugi oul bătut și brânza rasă, amesteci un minut și gata.",
+    "Rezultatul: 42 de grame de proteină, sub 400 de calorii, cu 6 lei.",
+    "Tu ce ai pune în loc de brânză? Scrie-mi în comentarii!"
+  ]
+};
+var EXAMPLE_EN = {
+  hook: "He sold his bike for a dog",
+  voice: "kokoro:af_heart",
+  scenes: [
+    "He sold his bike to save a dog he had never met.",
+    "Every morning, the old man walked past the shelter, and every morning, one dog waited at the fence.",
+    "One winter day, the dog was gone. Adopted, they said. He smiled, but his walks felt empty.",
+    "A week later, the dog came back. The new family had returned him for being too old.",
+    "The man did not hesitate. He sold his bicycle that same afternoon and paid the adoption fee.",
+    "Now they walk together every morning. Slowly, but together. Would you do the same?"
+  ]
+};
+
+/* ---------- Persistență (scenariu + setări, fără imagini) ---------- */
+var LS = "studio-video-v1";
+function save(){
+  try{
+    localStorage.setItem(LS, JSON.stringify({
+      hook: $("hook").value, script: $("script").value,
+      scenes: state.scenes, theme: state.theme,
+      voice: $("voice").value, speed: $("speed").value,
+      format: $("format").value, watermark: $("watermark").value,
+      musicVol: $("musicVol").value, splitMode: $("splitMode").value
+    }));
+  }catch(e){}
+}
+function load(){
+  try{ return JSON.parse(localStorage.getItem(LS) || "null"); }catch(e){ return null; }
+}
+
+/* ---------- Durate ---------- */
+function speed(){ return parseFloat($("speed").value) || 1; }
+function estDur(text){
+  var chars = (text || "").trim().length;
+  return Math.max(1.6, chars / (13.5 * speed()));
+}
+function voiceIsUpload(){ return $("voice").value === "upload:upload"; }
+function voiceReady(){
+  if (voiceIsUpload()) return !!state.uploadBuf;
+  return !!state.voiceSegs && state.voiceKey === currentVoiceKey();
+}
+function currentVoiceKey(){
+  return $("voice").value + "|" + speed() + "|" +
+    state.scenes.map(function(s){ return s.text; }).join("\n§\n");
+}
+function sceneDurations(){
+  var n = state.scenes.length;
+  if (!n) return [];
+  if (voiceIsUpload() && state.uploadBuf){
+    var total = state.uploadBuf.duration;
+    if ($("splitMode").value === "equal"){
+      return state.scenes.map(function(){ return total / n; });
+    }
+    var weights = state.scenes.map(function(s){ return Math.max(8, s.text.trim().length); });
+    var sum = weights.reduce(function(a,b){ return a+b; }, 0);
+    return weights.map(function(w){ return total * w / sum; });
+  }
+  if (state.voiceSegs && state.voiceKey === currentVoiceKey() &&
+      state.voiceSegs.length === n){
+    return state.voiceSegs.map(function(s){ return s.dur + 0.3; });
+  }
+  return state.scenes.map(function(s){ return estDur(s.text); });
+}
+function totalDur(){
+  return sceneDurations().reduce(function(a,b){ return a+b; }, 0);
+}
+
+/* ---------- UI scene ---------- */
+function renderScenes(){
+  var box = $("scenes");
+  box.innerHTML = "";
+  var durs = sceneDurations();
+  state.scenes.forEach(function(sc, i){
+    var div = document.createElement("div");
+    div.className = "scene";
+    var opts = '<option value="-1">Fundal animat (fără poză)</option>' +
+      state.images.map(function(im, j){
+        return '<option value="'+j+'"'+(sc.img===j?" selected":"")+'>Poză '+(j+1)+' — '+esc(im.name)+'</option>';
+      }).join("");
+    var thumb = (sc.img >= 0 && state.images[sc.img])
+      ? '<img class="thumb" alt="" src="'+state.images[sc.img].url+'">'
+      : '<div class="thumb" style="background:'+THEMES[state.theme].sw+'"></div>';
+    div.innerHTML =
+      '<div class="scene-head"><span class="tag">Scena '+(i+1)+'</span>' +
+      '<span class="dur">~'+fmtT(durs[i]||0)+'</span><span class="sp"></span>' +
+      '<button class="icon-btn" data-act="up" aria-label="Mută scena în sus">↑</button>' +
+      '<button class="icon-btn" data-act="down" aria-label="Mută scena în jos">↓</button>' +
+      '<button class="icon-btn" data-act="del" aria-label="Șterge scena">✕</button></div>' +
+      '<textarea aria-label="Textul scenei '+(i+1)+'">'+esc(sc.text)+'</textarea>' +
+      '<div class="imgrow">'+thumb+'<select aria-label="Imaginea scenei '+(i+1)+'">'+opts+'</select></div>';
+    var ta = div.querySelector("textarea");
+    ta.addEventListener("input", function(){
+      sc.text = ta.value;
+      syncScript(); updateEst(); save(); drawAt(playhead.t);
+      div.querySelector(".dur").textContent = "~" + fmtT(sceneDurations()[i] || 0);
+    });
+    div.querySelector("select").addEventListener("change", function(e){
+      sc.img = parseInt(e.target.value, 10);
+      renderScenes(); save(); drawAt(playhead.t);
+    });
+    div.querySelectorAll(".icon-btn").forEach(function(b){
+      b.addEventListener("click", function(){
+        var act = b.dataset.act;
+        if (act === "del" && state.scenes.length > 1) state.scenes.splice(i, 1);
+        if (act === "up" && i > 0){ var t = state.scenes[i-1]; state.scenes[i-1] = sc; state.scenes[i] = t; }
+        if (act === "down" && i < state.scenes.length - 1){ var t2 = state.scenes[i+1]; state.scenes[i+1] = sc; state.scenes[i] = t2; }
+        syncScript(); renderScenes(); updateEst(); save(); drawAt(playhead.t);
+      });
+    });
+    box.appendChild(div);
+  });
+  updateEst();
+}
+function syncScript(){
+  $("script").value = state.scenes.map(function(s){ return s.text; }).join("\n\n");
+}
+function updateEst(){
+  var n = state.scenes.length;
+  var chars = state.scenes.reduce(function(a,s){ return a + s.text.trim().length; }, 0);
+  var real = voiceReady();
+  $("estLine").textContent = n
+    ? n + (n === 1 ? " scenă" : " scene") + " · " + chars + " caractere · durată " +
+      (real ? "" : "estimată ") + "~" + fmtT(totalDur()) +
+      (real ? " (după voce)" : ". Generează vocea pentru durata exactă.")
+    : "Nicio scenă încă. Scrie scenariul și apasă „Împarte în scene”, sau încearcă un exemplu.";
+  updateTimeLabel();
+}
+function setScenes(texts){
+  var oldImgs = state.scenes.map(function(s){ return s.img; });
+  state.scenes = texts.map(function(t, i){
+    return { text: t, img: (oldImgs[i] != null ? oldImgs[i] : (i < state.images.length ? i : -1)) };
+  });
+  syncScript(); renderScenes(); save(); drawAt(0); playhead.t = 0;
+}
+function splitScript(){
+  var parts = $("script").value.split(/\n\s*\n/).map(function(p){ return p.trim(); })
+    .filter(function(p){ return p.length; });
+  if (!parts.length){
+    setStatus("voiceStatus", "", "");
+    $("estLine").textContent = "Scrie mai întâi scenariul, cu un rând gol între scene — sau apasă un exemplu.";
+    return;
+  }
+  setScenes(parts);
+}
+function loadExample(ex){
+  $("hook").value = ex.hook;
+  $("voice").value = ex.voice;
+  onVoiceChange();
+  setScenes(ex.scenes.slice());
+  save();
+}
+</script>
+<script>
+"use strict";
+/* ---------- Desenare canvas ---------- */
+var stage = $("stage"), ctx2d = stage.getContext("2d");
+
+function hexRgb(h){
+  return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+}
+function mix(h1, h2, f){
+  var a = hexRgb(h1), b = hexRgb(h2);
+  return "rgb(" + a.map(function(v,i){ return Math.round(v + (b[i]-v)*f); }).join(",") + ")";
+}
+function drawBackground(w, h, t, sceneIdx){
+  var th = THEMES[state.theme];
+  var g = ctx2d.createLinearGradient(0, 0, w*0.3, h);
+  var shift = 0.5 + 0.5 * Math.sin(t * 0.35 + sceneIdx);
+  g.addColorStop(0, mix(th.a, th.b, shift * 0.7));
+  g.addColorStop(0.55, th.b);
+  g.addColorStop(1, mix(th.b, th.a, 0.65));
+  ctx2d.fillStyle = g;
+  ctx2d.fillRect(0, 0, w, h);
+  /* cercuri decorative mișcătoare */
+  ctx2d.save();
+  for (var i = 0; i < 5; i++){
+    var seed = i * 1.7 + sceneIdx * 2.3;
+    var cx = w * (0.15 + 0.7 * ((seed * 0.37) % 1)) + Math.sin(t * 0.4 + seed) * w * 0.05;
+    var cy = h * ((seed * 0.53) % 1) + Math.cos(t * 0.3 + seed) * h * 0.04;
+    var r = Math.min(w, h) * (0.14 + 0.1 * ((seed * 0.29) % 1));
+    var rg = ctx2d.createRadialGradient(cx, cy, 0, cx, cy, r);
+    rg.addColorStop(0, th.c + "55");
+    rg.addColorStop(1, th.c + "00");
+    ctx2d.fillStyle = rg;
+    ctx2d.beginPath(); ctx2d.arc(cx, cy, r, 0, 6.284); ctx2d.fill();
+  }
+  /* undă jos */
+  ctx2d.globalAlpha = 0.16;
+  ctx2d.fillStyle = th.c;
+  ctx2d.beginPath();
+  ctx2d.moveTo(0, h);
+  for (var x = 0; x <= w; x += 16){
+    ctx2d.lineTo(x, h * 0.9 + Math.sin(x / w * 6.28 + t * 1.2) * h * 0.018);
+  }
+  ctx2d.lineTo(w, h); ctx2d.closePath(); ctx2d.fill();
+  ctx2d.restore();
+}
+function drawImageCover(img, w, h, prog, sceneIdx){
+  var scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  var zoom = 1.06 + 0.12 * prog;                 /* Ken Burns */
+  var dw = img.naturalWidth * scale * zoom;
+  var dh = img.naturalHeight * scale * zoom;
+  var dir = sceneIdx % 2 === 0 ? 1 : -1;
+  var dx = (w - dw) / 2 + dir * (prog - 0.5) * w * 0.045;
+  var dy = (h - dh) / 2 - (prog - 0.5) * h * 0.03;
+  ctx2d.drawImage(img, dx, dy, dw, dh);
+  /* voal jos pentru lizibilitate */
+  var g = ctx2d.createLinearGradient(0, h * 0.45, 0, h);
+  g.addColorStop(0, "rgba(0,0,0,0)");
+  g.addColorStop(1, "rgba(0,0,0,0.55)");
+  ctx2d.fillStyle = g;
+  ctx2d.fillRect(0, 0, w, h);
+}
+function wrapWords(text, maxW, font){
+  ctx2d.font = font;
+  var words = text.split(/\s+/).filter(Boolean);
+  var lines = [], cur = [], curW = 0;
+  var spaceW = ctx2d.measureText(" ").width;
+  words.forEach(function(word, wi){
+    var ww = ctx2d.measureText(word).width;
+    if (cur.length && curW + spaceW + ww > maxW){
+      lines.push(cur); cur = []; curW = 0;
+    }
+    if (cur.length) curW += spaceW;
+    cur.push({ word: word, w: ww, idx: wi });
+    curW += ww;
+  });
+  if (cur.length) lines.push(cur);
+  return { lines: lines, total: words.length, spaceW: spaceW };
+}
+function roundRect(x, y, w, h, r){
+  ctx2d.beginPath();
+  ctx2d.moveTo(x + r, y);
+  ctx2d.arcTo(x + w, y, x + w, y + h, r);
+  ctx2d.arcTo(x + w, y + h, x, y + h, r);
+  ctx2d.arcTo(x, y + h, x, y, r);
+  ctx2d.arcTo(x, y, x + w, y, r);
+  ctx2d.closePath();
+}
+function drawSceneLayer(idx, tInScene, dur, tGlobal, alpha){
+  var w = stage.width, h = stage.height;
+  var sc = state.scenes[idx];
+  if (!sc) return;
+  ctx2d.save();
+  ctx2d.globalAlpha = alpha;
+  var prog = dur > 0 ? Math.min(1, Math.max(0, tInScene / dur)) : 0;
+  if (sc.img >= 0 && state.images[sc.img] && state.images[sc.img].el.complete &&
+      state.images[sc.img].el.naturalWidth){
+    drawImageCover(state.images[sc.img].el, w, h, prog, idx);
+  } else {
+    drawBackground(w, h, tGlobal, idx);
+  }
+  ctx2d.restore();
+}
+function drawFrame(t){
+  var w = stage.width, h = stage.height;
+  var durs = sceneDurations();
+  var total = durs.reduce(function(a,b){ return a+b; }, 0) || 0.001;
+  t = Math.min(Math.max(0, t), total - 0.001);
+  /* scena curentă */
+  var acc = 0, idx = 0, tIn = 0;
+  for (var i = 0; i < durs.length; i++){
+    if (t < acc + durs[i] || i === durs.length - 1){ idx = i; tIn = t - acc; break; }
+    acc += durs[i];
+  }
+  var dur = durs[idx] || 1;
+  ctx2d.fillStyle = "#000";
+  ctx2d.fillRect(0, 0, w, h);
+  drawSceneLayer(idx, tIn, dur, t, 1);
+  /* crossfade spre scena următoare */
+  var fade = 0.4;
+  if (idx < durs.length - 1 && tIn > dur - fade){
+    var f = (tIn - (dur - fade)) / fade;
+    drawSceneLayer(idx + 1, 0, durs[idx + 1], t, f);
+  }
+  var unit = Math.min(w, h);
+  /* hook mare, primele 2,5s */
+  var hook = $("hook").value.trim();
+  if (hook && t < 2.5){
+    var ha = t < 0.2 ? 0.55 + 0.45 * (t / 0.2) : (t > 2.1 ? Math.max(0, (2.5 - t) / 0.4) : 1);
+    var pop = 1 + 0.06 * Math.max(0, 1 - t * 3);
+    ctx2d.save();
+    ctx2d.globalAlpha = ha;
+    var hFont = Math.round(unit * 0.085 * pop);
+    var wrapped = wrapWords(hook, w * 0.84, "900 " + hFont + "px Archivo, system-ui, sans-serif");
+    var lh = hFont * 1.14;
+    var boxH = wrapped.lines.length * lh + unit * 0.07;
+    var boxY = h * 0.13;
+    ctx2d.fillStyle = "rgba(10,6,3,0.72)";
+    roundRect(w * 0.055, boxY, w * 0.89, boxH, unit * 0.035);
+    ctx2d.fill();
+    ctx2d.fillStyle = "#ffb703";
+    roundRect(w * 0.055, boxY, w * 0.89, unit * 0.012, unit * 0.006);
+    ctx2d.fill();
+    ctx2d.font = "900 " + hFont + "px Archivo, system-ui, sans-serif";
+    ctx2d.textAlign = "center"; ctx2d.textBaseline = "top";
+    ctx2d.fillStyle = "#ffffff";
+    wrapped.lines.forEach(function(line, li){
+      var txt = line.map(function(x){ return x.word; }).join(" ");
+      ctx2d.fillText(txt, w / 2, boxY + unit * 0.04 + li * lh);
+    });
+    ctx2d.restore();
+  }
+  /* subtitrare cu evidențiere cuvânt cu cuvânt */
+  var sc = state.scenes[idx];
+  if (sc && sc.text.trim()){
+    var sFont = Math.round(unit * (w > h ? 0.052 : 0.062));
+    var font = "800 " + sFont + "px Archivo, system-ui, sans-serif";
+    var maxW = w * 0.84;
+    var wrap = wrapWords(sc.text.trim(), maxW, font);
+    if (wrap.lines.length > 4){
+      sFont = Math.round(sFont * 0.82);
+      font = "800 " + sFont + "px Archivo, system-ui, sans-serif";
+      wrap = wrapWords(sc.text.trim(), maxW, font);
+    }
+    var slh = sFont * 1.22;
+    var padY = unit * 0.032;
+    var panelH = wrap.lines.length * slh + padY * 2;
+    var panelY = h - panelH - h * 0.055;
+    ctx2d.save();
+    ctx2d.fillStyle = "rgba(8,5,3,0.68)";
+    roundRect(w * 0.05, panelY, w * 0.9, panelH, unit * 0.03);
+    ctx2d.fill();
+    ctx2d.font = font;
+    ctx2d.textBaseline = "top";
+    var spoken = Math.floor((tIn / dur) * wrap.total + 0.0001);
+    wrap.lines.forEach(function(line, li){
+      var lineW = line.reduce(function(a,x){ return a + x.w; }, 0) +
+                  wrap.spaceW * (line.length - 1);
+      var x = (w - lineW) / 2;
+      line.forEach(function(item){
+        ctx2d.fillStyle = item.idx < spoken ? "#ffb703" : "#ffffff";
+        ctx2d.textAlign = "left";
+        ctx2d.fillText(item.word, x, panelY + padY + li * slh);
+        x += item.w + wrap.spaceW;
+      });
+    });
+    ctx2d.restore();
+  }
+  /* watermark */
+  var wm = $("watermark").value.trim();
+  if (wm){
+    ctx2d.save();
+    ctx2d.font = "700 " + Math.round(unit * 0.032) + "px Archivo, system-ui, sans-serif";
+    ctx2d.textAlign = "right"; ctx2d.textBaseline = "top";
+    ctx2d.shadowColor = "rgba(0,0,0,0.7)"; ctx2d.shadowBlur = 6;
+    ctx2d.fillStyle = "rgba(255,255,255,0.92)";
+    ctx2d.fillText(wm, w * 0.95, h * 0.028);
+    ctx2d.restore();
+  }
+  /* bară de progres sus */
+  ctx2d.save();
+  ctx2d.fillStyle = "rgba(255,255,255,0.28)";
+  ctx2d.fillRect(0, 0, w, Math.max(5, unit * 0.009));
+  ctx2d.fillStyle = "#ff7a1a";
+  ctx2d.fillRect(0, 0, w * (t / total), Math.max(5, unit * 0.009));
+  ctx2d.restore();
+  return { idx: idx, total: total };
+}
+function drawAt(t){
+  if (!state.scenes.length){
+    /* cadru de pornire */
+    var w = stage.width, h = stage.height;
+    drawBackground(w, h, 0, 0);
+    ctx2d.save();
+    ctx2d.fillStyle = "rgba(255,255,255,0.95)";
+    ctx2d.textAlign = "center"; ctx2d.textBaseline = "middle";
+    var unit = Math.min(w, h);
+    ctx2d.font = "900 " + Math.round(unit * 0.075) + "px Archivo, system-ui, sans-serif";
+    ctx2d.fillText("Studio Video", w / 2, h * 0.42);
+    ctx2d.font = "600 " + Math.round(unit * 0.04) + "px Archivo, system-ui, sans-serif";
+    ctx2d.fillStyle = "rgba(255,255,255,0.85)";
+    ctx2d.fillText("Scrie scenariul sau", w / 2, h * 0.5);
+    ctx2d.fillText("încearcă un exemplu", w / 2, h * 0.545);
+    ctx2d.restore();
+    return;
+  }
+  drawFrame(t);
+}
+</script>
+<script>
+"use strict";
+/* ---------- Stare / progres ---------- */
+function setStatus(id, msg, cls){
+  var el = $(id);
+  el.textContent = msg || "";
+  el.className = "status" + (cls ? " " + cls : "");
+}
+function setProg(id, frac){
+  var box = $(id);
+  if (frac == null){ box.classList.remove("show"); return; }
+  box.classList.add("show");
+  box.querySelector("i").style.width = Math.round(Math.min(1, Math.max(0, frac)) * 100) + "%";
+}
+
+/* ---------- Motoare de voce (încărcare leneșă) ---------- */
+var engineCache = {};
+function dlProgress(label){
+  return function(p){
+    if (p && p.loaded != null && p.total){
+      setProg("voiceProg", p.loaded / p.total);
+      setStatus("voiceStatus", label + " Se descarcă modelul: " + mb(p.loaded) +
+        " din " + mb(p.total) + " (doar prima dată, pe Wi-Fi)…");
+    }
+  };
+}
+function loadPiper(){
+  if (!engineCache.piper){
+    setStatus("voiceStatus", "Se încarcă motorul Piper…");
+    engineCache.piper = import("https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm");
+  }
+  return engineCache.piper;
+}
+function loadKokoro(){
+  if (!engineCache.kokoro){
+    setStatus("voiceStatus", "Se încarcă motorul Kokoro…");
+    engineCache.kokoro = import("https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm").then(function(mod){
+      return mod.KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
+        dtype: "q8", device: "wasm", progress_callback: dlProgress("Kokoro:")
+      });
+    });
+  }
+  return engineCache.kokoro;
+}
+function loadMms(){
+  if (!engineCache.mms){
+    setStatus("voiceStatus", "Se încarcă motorul MMS…");
+    engineCache.mms = import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2/+esm")
+      .then(function(mod){
+        return mod.pipeline("text-to-speech", "Xenova/mms-tts-ron", {
+          dtype: "q8", progress_callback: dlProgress("MMS:")
+        });
+      });
+  }
+  return engineCache.mms;
+}
+function normalizeMms(text){
+  return text.toLowerCase().replace(/[0-9]/g, " ")
+    .replace(/[^\p{L}\s'-]/gu, " ").replace(/\s+/g, " ").trim();
+}
+function selectedVoice(){
+  var v = $("voice").value.split(":");
+  return { engine: v[0], id: v.slice(1).join(":") };
+}
+function chunkText(text, maxChars){
+  var clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= maxChars) return clean ? [clean] : [];
+  var sentences = clean.match(/[^.!?…]+[.!?…]*/g) || [clean];
+  var chunks = [], cur = "";
+  sentences.forEach(function(s){
+    s = s.trim();
+    if (!s) return;
+    while (s.length > maxChars){
+      var cut = s.lastIndexOf(" ", maxChars);
+      if (cut < 40) cut = maxChars;
+      if (cur){ chunks.push(cur); cur = ""; }
+      chunks.push(s.slice(0, cut).trim());
+      s = s.slice(cut).trim();
+    }
+    if (cur && (cur + " " + s).length > maxChars){ chunks.push(cur); cur = s; }
+    else cur = cur ? cur + " " + s : s;
+  });
+  if (cur) chunks.push(cur);
+  return chunks;
+}
+
+/* ---------- PCM helpers ---------- */
+var sharedCtx = null;
+function audioCtx(){
+  if (!sharedCtx){
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    sharedCtx = new Ctx();
+  }
+  if (sharedCtx.state === "suspended") sharedCtx.resume();
+  return sharedCtx;
+}
+function blobToPcm(blob){
+  return blob.arrayBuffer().then(function(buf){
+    return audioCtx().decodeAudioData(buf.slice(0)).then(function(audio){
+      var mono = new Float32Array(audio.length);
+      for (var ch = 0; ch < audio.numberOfChannels; ch++){
+        var d = audio.getChannelData(ch);
+        for (var i = 0; i < audio.length; i++) mono[i] += d[i] / audio.numberOfChannels;
+      }
+      return { samples: mono, sampleRate: audio.sampleRate };
+    });
+  });
+}
+function resample(samples, from, to){
+  if (from === to) return samples;
+  var ratio = from / to;
+  var out = new Float32Array(Math.round(samples.length / ratio));
+  for (var i = 0; i < out.length; i++){
+    var pos = i * ratio, idx = Math.floor(pos), frac = pos - idx;
+    var a = samples[idx] || 0, b = samples[idx + 1] || a;
+    out[i] = a + (b - a) * frac;
+  }
+  return out;
+}
+function joinPcm(parts, gapSec){
+  var rate = 22050;
+  parts.forEach(function(p){ if (p.sampleRate) rate = p.sampleRate; });
+  var gap = Math.round(gapSec * rate);
+  var norm = parts.map(function(p){ return resample(p.samples, p.sampleRate, rate); });
+  var total = norm.reduce(function(a,s){ return a + s.length; }, 0) + gap * Math.max(0, norm.length - 1);
+  var out = new Float32Array(total), pos = 0;
+  norm.forEach(function(s, i){
+    if (i) pos += gap;
+    out.set(s, pos); pos += s.length;
+  });
+  return { samples: out, sampleRate: rate, dur: out.length / rate };
+}
+function applySpeedPcm(pcm, spd){
+  if (Math.abs(spd - 1) < 0.001) return Promise.resolve(pcm);
+  var OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!OfflineCtx){
+    var s = resample(pcm.samples, pcm.sampleRate, Math.round(pcm.sampleRate / spd));
+    return Promise.resolve({ samples: s, sampleRate: pcm.sampleRate, dur: s.length / pcm.sampleRate });
+  }
+  var outLen = Math.ceil(pcm.samples.length / spd);
+  var ctx = new OfflineCtx(1, outLen, pcm.sampleRate);
+  var buffer = ctx.createBuffer(1, pcm.samples.length, pcm.sampleRate);
+  buffer.getChannelData(0).set(pcm.samples);
+  var src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.playbackRate.value = spd;
+  src.connect(ctx.destination);
+  src.start(0);
+  return ctx.startRendering().then(function(rendered){
+    var samples = rendered.getChannelData(0).slice();
+    return { samples: samples, sampleRate: pcm.sampleRate, dur: samples.length / pcm.sampleRate };
+  });
+}
+function encodeWav(samples, rate){
+  var buf = new ArrayBuffer(44 + samples.length * 2);
+  var view = new DataView(buf);
+  function ws(off, s){ for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); }
+  ws(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true);
+  ws(8, "WAVE"); ws(12, "fmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  ws(36, "data"); view.setUint32(40, samples.length * 2, true);
+  for (var i = 0; i < samples.length; i++){
+    var s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(44 + i * 2, s < 0 ? s * 32768 : s * 32767, true);
+  }
+  return new Blob([buf], { type: "audio/wav" });
+}
+
+/* ---------- Generare voce per scenă ---------- */
+var voiceRun = { busy: false, cancelled: false };
+function synthChunk(engine, voice, text){
+  if (voice.engine === "piper"){
+    return engine.predict({ text: text, voiceId: voice.id }, dlProgress("Piper:")).then(blobToPcm);
+  }
+  if (voice.engine === "kokoro"){
+    return Promise.resolve(engine.generate(text, { voice: voice.id, speed: speed() }))
+      .then(function(out){
+        if (out && out.audio && out.sampling_rate)
+          return { samples: Float32Array.from(out.audio), sampleRate: out.sampling_rate };
+        if (out && out.toBlob) return blobToPcm(out.toBlob());
+        throw new Error("Kokoro nu a întors audio.");
+      });
+  }
+  var norm = normalizeMms(text);
+  if (!norm) return Promise.resolve({ samples: new Float32Array(0), sampleRate: 16000 });
+  return Promise.resolve(engine(norm)).then(function(out){
+    return { samples: Float32Array.from(out.audio), sampleRate: out.sampling_rate || 16000 };
+  });
+}
+function friendlyVoiceError(err){
+  var msg = err && err.message ? String(err.message) : String(err || "");
+  if (/failed to fetch|network|load failed|fetch/i.test(msg))
+    return "Nu am putut descărca motorul de voce. La prima folosire e nevoie de internet (ideal Wi-Fi). Pe iPhone deschide pagina în Safari și încearcă din nou.";
+  if (/memory|allocation/i.test(msg))
+    return "Telefonul a rămas fără memorie. Încearcă scene mai scurte sau închide alte taburi și reîncearcă.";
+  return "Ceva nu a mers la generarea vocii" + (msg ? " (" + msg.slice(0, 160) + ")" : "") +
+    ". Încearcă din nou sau alege altă voce.";
+}
+function generateVoice(){
+  if (voiceRun.busy) return;
+  if (!state.scenes.length || !state.scenes.some(function(s){ return s.text.trim(); })){
+    setStatus("voiceStatus", "Scrie mai întâi scenariul la Pasul 1, apoi generează vocea.", "err");
+    return;
+  }
+  if (voiceIsUpload()){
+    if (state.uploadBuf){
+      setStatus("voiceStatus", "Vocea ta e încărcată (" + fmtT(state.uploadBuf.duration) +
+        "). Poți previzualiza și exporta.", "ok");
+      renderScenes(); drawAt(playhead.t);
+    } else {
+      setStatus("voiceStatus", "Încarcă mai întâi fișierul tău audio, mai sus.", "err");
+    }
+    return;
+  }
+  var voice = selectedVoice();
+  var maxChars = voice.engine === "piper" ? 240 : voice.engine === "kokoro" ? 320 : 200;
+  voiceRun.busy = true; voiceRun.cancelled = false;
+  $("genVoice").disabled = true;
+  $("stopVoice").style.display = "";
+  setProg("voiceProg", 0);
+  var load = voice.engine === "piper" ? loadPiper()
+           : voice.engine === "kokoro" ? loadKokoro() : loadMms();
+  var segs = [];
+  load.then(function(engine){
+    var chain = Promise.resolve();
+    state.scenes.forEach(function(sc, i){
+      chain = chain.then(function(){
+        if (voiceRun.cancelled) throw { cancelled: true };
+        setProg("voiceProg", i / state.scenes.length);
+        setStatus("voiceStatus", "Se generează vocea… scena " + (i + 1) + " din " + state.scenes.length + ".");
+        var chunks = chunkText(sc.text, maxChars);
+        if (!chunks.length){
+          segs[i] = { samples: new Float32Array(0), sampleRate: 22050, dur: 0.4 };
+          return null;
+        }
+        var parts = [];
+        var inner = Promise.resolve();
+        chunks.forEach(function(ch){
+          inner = inner.then(function(){
+            if (voiceRun.cancelled) throw { cancelled: true };
+            return synthChunk(engine, voice, ch).then(function(pcm){ parts.push(pcm); });
+          });
+        });
+        return inner.then(function(){
+          var joined = joinPcm(parts, 0.12);
+          if (voice.engine === "kokoro") { segs[i] = joined; return null; }
+          return applySpeedPcm(joined, speed()).then(function(p){ segs[i] = p; });
+        });
+      });
+    });
+    return chain;
+  }).then(function(){
+    state.voiceSegs = segs;
+    state.voiceKey = currentVoiceKey();
+    /* voiceover complet pentru ascultare */
+    var full = joinPcm(segs.map(function(s){
+      return { samples: s.samples, sampleRate: s.sampleRate };
+    }), 0.3);
+    var blob = encodeWav(full.samples, full.sampleRate);
+    var url = URL.createObjectURL(blob);
+    var player = $("voicePlayer");
+    player.src = url; player.classList.add("show");
+    var dl = $("voiceDl");
+    dl.href = url; dl.classList.add("show");
+    dl.textContent = "⬇ Descarcă voiceover-ul (WAV, " + mb(blob.size) + ")";
+    setProg("voiceProg", 1);
+    setStatus("voiceStatus", "Vocea e gata: " + fmtT(totalDur()) +
+      " în total. Apasă ▶ la previzualizare sau treci la export.", "ok");
+    renderScenes(); drawAt(0); playhead.t = 0; updateTimeLabel();
+  }).catch(function(err){
+    if (err && err.cancelled) setStatus("voiceStatus", "Generarea vocii a fost oprită. Poți reîncerca oricând.");
+    else setStatus("voiceStatus", friendlyVoiceError(err), "err");
+    setProg("voiceProg", null);
+  }).then(function(){
+    voiceRun.busy = false;
+    $("genVoice").disabled = false;
+    $("stopVoice").style.display = "none";
+    setTimeout(function(){ setProg("voiceProg", null); }, 1200);
+  });
+}
+</script>
+<script>
+"use strict";
+/* ---------- Redare / previzualizare ---------- */
+var playhead = { t: 0, playing: false, raf: 0, startedAt: 0, offset: 0, sources: [] };
+
+function pcmToBuffer(ctx, seg){
+  var buf = ctx.createBuffer(1, Math.max(1, seg.samples.length), seg.sampleRate);
+  buf.getChannelData(0).set(seg.samples);
+  return buf;
+}
+/* Programează vocea + muzica pe un context, de la offset. Returnează sursele. */
+function scheduleAudio(ctx, dest, startAt, offset){
+  var sources = [];
+  var durs = sceneDurations();
+  var total = durs.reduce(function(a,b){ return a+b; }, 0);
+  if (voiceIsUpload() && state.uploadBuf){
+    if (offset < state.uploadBuf.duration){
+      var s1 = ctx.createBufferSource();
+      s1.buffer = state.uploadBuf;
+      s1.connect(dest);
+      s1.start(startAt, offset);
+      sources.push(s1);
+    }
+  } else if (state.voiceSegs && state.voiceKey === currentVoiceKey()){
+    var acc = 0;
+    state.voiceSegs.forEach(function(seg, i){
+      var sceneStart = acc;
+      acc += durs[i];
+      if (!seg.samples.length) return;
+      var segEnd = sceneStart + seg.dur;
+      if (segEnd <= offset) return;
+      var src = ctx.createBufferSource();
+      src.buffer = pcmToBuffer(ctx, seg);
+      src.connect(dest);
+      if (offset <= sceneStart) src.start(startAt + (sceneStart - offset));
+      else src.start(startAt, offset - sceneStart);
+      sources.push(src);
+    });
+  }
+  if (state.musicBuf && parseFloat($("musicVol").value) > 0){
+    var m = ctx.createBufferSource();
+    m.buffer = state.musicBuf;
+    m.loop = true;
+    var g = ctx.createGain();
+    var vol = parseFloat($("musicVol").value);
+    var remain = Math.max(0, total - offset);
+    g.gain.setValueAtTime(vol, startAt);
+    if (remain > 2.2){
+      g.gain.setValueAtTime(vol, startAt + remain - 2);
+      g.gain.linearRampToValueAtTime(0.0001, startAt + remain);
+    } else if (remain > 0){
+      g.gain.linearRampToValueAtTime(0.0001, startAt + remain);
+    }
+    m.connect(g); g.connect(dest);
+    m.start(startAt, offset % state.musicBuf.duration);
+    m.stop(startAt + remain + 0.1);
+    sources.push(m);
+  }
+  return sources;
+}
+function stopSources(){
+  playhead.sources.forEach(function(s){ try{ s.stop(); }catch(e){} });
+  playhead.sources = [];
+}
+function updateTimeLabel(){
+  var total = totalDur();
+  $("timeLabel").textContent = fmtT(playhead.t) + " / " + fmtT(total);
+  $("seekFill").style.width = total ? (playhead.t / total * 100) + "%" : "0%";
+}
+function playPreview(){
+  if (!state.scenes.length) return;
+  if (playhead.playing){ pausePreview(); return; }
+  var total = totalDur();
+  if (playhead.t >= total - 0.05) playhead.t = 0;
+  var ctx = audioCtx();
+  playhead.offset = playhead.t;
+  playhead.startedAt = ctx.currentTime + 0.06;
+  playhead.sources = scheduleAudio(ctx, ctx.destination, playhead.startedAt, playhead.offset);
+  playhead.playing = true;
+  $("playBtn").textContent = "⏸";
+  var tick = function(){
+    if (!playhead.playing) return;
+    playhead.t = playhead.offset + (ctx.currentTime - playhead.startedAt);
+    if (playhead.t >= total){
+      playhead.t = total;
+      drawAt(total - 0.001); updateTimeLabel();
+      pausePreview(true);
+      playhead.t = 0;
+      setTimeout(function(){ drawAt(0); updateTimeLabel(); }, 350);
+      return;
+    }
+    drawAt(Math.max(0, playhead.t));
+    updateTimeLabel();
+    playhead.raf = requestAnimationFrame(tick);
+  };
+  playhead.raf = requestAnimationFrame(tick);
+}
+function pausePreview(ended){
+  playhead.playing = false;
+  cancelAnimationFrame(playhead.raf);
+  stopSources();
+  $("playBtn").textContent = "▶";
+  if (!ended) updateTimeLabel();
+}
+
+/* ---------- Export ---------- */
+var exportRun = { busy: false, cancelled: false, recorder: null };
+function pickMime(){
+  if (typeof MediaRecorder === "undefined") return null;
+  var candidates = [
+    "video/mp4;codecs=avc1.640028,mp4a.40.2",
+    "video/mp4;codecs=avc1",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm"
+  ];
+  for (var i = 0; i < candidates.length; i++){
+    try{ if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; }catch(e){}
+  }
+  return "";
+}
+function exportVideo(){
+  if (exportRun.busy) return;
+  if (!state.scenes.length){
+    setStatus("expStatus", "Adaugă mai întâi scenariul la Pasul 1 (sau un exemplu), apoi exportă.", "err");
+    return;
+  }
+  if (!voiceReady() && !state.musicBuf){
+    setStatus("expStatus", "Sfat: generează vocea la Pasul 3 înainte de export, altfel video-ul iese fără sunet. Dacă îl vrei mut, apasă din nou Exportă.", "err");
+    if (!exportRun.warnedOnce){ exportRun.warnedOnce = true; return; }
+  }
+  exportRun.warnedOnce = false;
+  var mime = pickMime();
+  if (mime === null || typeof stage.captureStream !== "function"){
+    setStatus("expStatus", "Browserul acesta nu poate înregistra video. Deschide pagina în Safari sau Chrome actualizat și încearcă din nou.", "err");
+    return;
+  }
+  pausePreview();
+  var total = totalDur();
+  var ctx = audioCtx();
+  var dest = ctx.createMediaStreamDestination();
+  var vStream = stage.captureStream(30);
+  var tracks = vStream.getVideoTracks().concat(dest.stream.getAudioTracks());
+  var stream = new MediaStream(tracks);
+  var rec;
+  try{
+    rec = new MediaRecorder(stream, mime
+      ? { mimeType: mime, videoBitsPerSecond: 8000000, audioBitsPerSecond: 160000 }
+      : { videoBitsPerSecond: 8000000 });
+  }catch(e){
+    setStatus("expStatus", "Nu am putut porni înregistrarea (" + e.message + "). Încearcă formatul 720×1280 sau alt browser.", "err");
+    return;
+  }
+  exportRun.busy = true; exportRun.cancelled = false; exportRun.recorder = rec;
+  $("exportBtn").disabled = true;
+  $("stopExport").style.display = "";
+  $("result").classList.remove("show");
+  $("videoDl").classList.remove("show");
+  setProg("expProg", 0);
+  setStatus("expStatus", "Se exportă… 0 din " + fmtT(total) + ". Ține pagina deschisă și ecranul aprins.");
+  var chunks = [];
+  rec.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+  var sources = [];
+  var raf = 0;
+  var startAt = ctx.currentTime + 0.15;
+  rec.onstop = function(){
+    cancelAnimationFrame(raf);
+    sources.forEach(function(s){ try{ s.stop(); }catch(e){} });
+    exportRun.busy = false;
+    $("exportBtn").disabled = false;
+    $("stopExport").style.display = "none";
+    setProg("expProg", null);
+    if (exportRun.cancelled){
+      setStatus("expStatus", "Exportul a fost oprit. Poți reîncerca oricând.");
+      drawAt(0); playhead.t = 0; updateTimeLabel();
+      return;
+    }
+    var type = rec.mimeType || mime || "video/webm";
+    var ext = type.indexOf("mp4") >= 0 ? "mp4" : "webm";
+    var blob = new Blob(chunks, { type: type });
+    var url = URL.createObjectURL(blob);
+    var now = new Date();
+    function pad(n){ return (n < 10 ? "0" : "") + n; }
+    var fname = "video-" + now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" +
+      pad(now.getDate()) + "-" + pad(now.getHours()) + pad(now.getMinutes()) + "." + ext;
+    var video = $("result");
+    video.src = url; video.classList.add("show");
+    var dl = $("videoDl");
+    dl.href = url;
+    dl.setAttribute("download", fname);
+    dl.textContent = "⬇ Descarcă " + fname + " (" + mb(blob.size) + ")";
+    dl.classList.add("show");
+    setStatus("expStatus", "Gata! Video-ul are " + fmtT(total) + " și " + mb(blob.size) +
+      " (" + ext.toUpperCase() + "). Descarcă-l și postează-l pe Reels sau TikTok.", "ok");
+    drawAt(0); playhead.t = 0; updateTimeLabel();
+  };
+  sources = scheduleAudio(ctx, dest, startAt, 0);
+  rec.start(250);
+  var tick = function(){
+    var t = ctx.currentTime - startAt;
+    if (t >= total + 0.15){
+      if (rec.state !== "inactive") rec.stop();
+      return;
+    }
+    drawAt(Math.max(0, Math.min(t, total - 0.001)));
+    playhead.t = Math.max(0, t);
+    updateTimeLabel();
+    setProg("expProg", Math.max(0, t) / total);
+    setStatus("expStatus", "Se exportă… " + fmtT(Math.max(0, t)) + " din " + fmtT(total) +
+      ". Ține pagina deschisă și ecranul aprins.");
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+
+/* ---------- Încărcări fișiere ---------- */
+function onImages(files){
+  var list = Array.prototype.slice.call(files).filter(function(f){
+    return /^image\//.test(f.type);
+  });
+  if (!list.length) return;
+  var pending = list.length;
+  list.forEach(function(file){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      state.images.push({ url: url, el: img, name: file.name });
+      if (--pending === 0) afterImages();
+    };
+    img.onerror = function(){ if (--pending === 0) afterImages(); };
+    img.src = url;
+  });
+}
+function afterImages(){
+  /* repartizare automată pe scenele fără poză, în ordine */
+  var next = 0;
+  state.scenes.forEach(function(sc){
+    if (sc.img < 0 && next < state.images.length) sc.img = next++;
+    else if (sc.img >= 0) next = Math.max(next, sc.img + 1);
+  });
+  $("imgHint").textContent = state.images.length +
+    (state.images.length === 1 ? " imagine încărcată" : " imagini încărcate") +
+    ". Le poți schimba per scenă la Pasul 1. Imaginile nu se salvează — la redeschiderea paginii le încarci din nou.";
+  renderScenes(); drawAt(playhead.t);
+}
+function decodeFile(file){
+  return file.arrayBuffer().then(function(buf){
+    return audioCtx().decodeAudioData(buf.slice(0));
+  });
+}
+
+/* ---------- Voce: schimbare ---------- */
+function onVoiceChange(){
+  var up = voiceIsUpload();
+  $("uploadVoiceBox").style.display = up ? "" : "none";
+  $("genVoice").textContent = up ? "Folosește vocea încărcată" : "Generează vocea";
+  renderScenes(); drawAt(playhead.t); save();
+}
+
+/* ---------- Inițializare ---------- */
+function init(){
+  /* voci */
+  var sel = $("voice");
+  VOICES.forEach(function(g){
+    var og = document.createElement("optgroup");
+    og.label = g.group;
+    g.items.forEach(function(v){
+      var o = document.createElement("option");
+      o.value = v.engine + ":" + v.id;
+      o.textContent = v.name;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  /* teme */
+  var themesBox = $("themes");
+  THEMES.forEach(function(th, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "swatch" + (i === state.theme ? " on" : "");
+    b.style.background = th.sw;
+    b.title = th.name;
+    b.setAttribute("aria-label", "Tema " + th.name);
+    b.addEventListener("click", function(){
+      state.theme = i;
+      themesBox.querySelectorAll(".swatch").forEach(function(s, j){
+        s.classList.toggle("on", j === i);
+      });
+      $("themeName").textContent = "Tema: " + th.name;
+      renderScenes(); drawAt(playhead.t); save();
+    });
+    themesBox.appendChild(b);
+  });
+  $("themeName").textContent = "Tema: " + THEMES[state.theme].name;
+
+  /* restaurare setări */
+  var saved = load();
+  if (saved){
+    $("hook").value = saved.hook || "";
+    $("script").value = saved.script || "";
+    state.theme = Math.min(THEMES.length - 1, Math.max(0, saved.theme || 0));
+    themesBox.querySelectorAll(".swatch").forEach(function(s, j){
+      s.classList.toggle("on", j === state.theme);
+    });
+    $("themeName").textContent = "Tema: " + THEMES[state.theme].name;
+    if (saved.voice) sel.value = saved.voice;
+    if (saved.speed) $("speed").value = saved.speed;
+    if (saved.format) $("format").value = saved.format;
+    $("watermark").value = saved.watermark || "";
+    if (saved.musicVol) $("musicVol").value = saved.musicVol;
+    if (saved.splitMode) $("splitMode").value = saved.splitMode;
+    if (saved.scenes && saved.scenes.length){
+      state.scenes = saved.scenes.map(function(s){
+        return { text: s.text || "", img: -1 };
+      });
+    }
+  }
+  applyFormat();
+  updateSpeedLabel(); updateMusicLabel();
+  onVoiceChange();
+  renderScenes();
+  drawAt(0); updateTimeLabel();
+
+  /* evenimente */
+  $("splitBtn").addEventListener("click", splitScript);
+  $("exRo").addEventListener("click", function(){ loadExample(EXAMPLE_RO); });
+  $("exEn").addEventListener("click", function(){ loadExample(EXAMPLE_EN); });
+  $("addScene").addEventListener("click", function(){
+    state.scenes.push({ text: "", img: -1 });
+    syncScript(); renderScenes(); save();
+  });
+  $("hook").addEventListener("input", function(){ save(); drawAt(playhead.t); });
+  $("script").addEventListener("input", save);
+  $("watermark").addEventListener("input", function(){ save(); drawAt(playhead.t); });
+  $("imgInput").addEventListener("change", function(e){ onImages(e.target.files); });
+  $("format").addEventListener("change", function(){ applyFormat(); save(); drawAt(playhead.t); });
+  sel.addEventListener("change", onVoiceChange);
+  $("splitMode").addEventListener("change", function(){
+    renderScenes(); drawAt(playhead.t); save();
+  });
+  $("speed").addEventListener("input", function(){
+    updateSpeedLabel(); renderScenes(); save();
+  });
+  $("musicVol").addEventListener("input", function(){ updateMusicLabel(); save(); });
+  $("genVoice").addEventListener("click", generateVoice);
+  $("stopVoice").addEventListener("click", function(){ voiceRun.cancelled = true; });
+  $("exportBtn").addEventListener("click", exportVideo);
+  $("stopExport").addEventListener("click", function(){
+    exportRun.cancelled = true;
+    if (exportRun.recorder && exportRun.recorder.state !== "inactive")
+      exportRun.recorder.stop();
+  });
+  $("playBtn").addEventListener("click", playPreview);
+  $("seek").addEventListener("click", function(e){
+    var rect = this.getBoundingClientRect();
+    var frac = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    var wasPlaying = playhead.playing;
+    if (wasPlaying) pausePreview();
+    playhead.t = frac * totalDur();
+    drawAt(playhead.t); updateTimeLabel();
+    if (wasPlaying) playPreview();
+  });
+  $("voiceFile").addEventListener("change", function(e){
+    var f = e.target.files[0];
+    if (!f) return;
+    $("voiceFileHint").textContent = "Se încarcă „" + f.name + "”…";
+    decodeFile(f).then(function(buf){
+      state.uploadBuf = buf;
+      $("voiceFileHint").textContent = "Voce încărcată: " + f.name + " · " + fmtT(buf.duration) +
+        ". Scenele se împart pe această durată.";
+      setStatus("voiceStatus", "Vocea ta e gata. Apasă ▶ la previzualizare sau treci la export.", "ok");
+      renderScenes(); drawAt(0); playhead.t = 0; updateTimeLabel();
+    }).catch(function(){
+      $("voiceFileHint").textContent = "Nu am putut citi fișierul. Încearcă un MP3 sau WAV generat în instrumentul „Text în voce”.";
+    });
+  });
+  $("musicFile").addEventListener("change", function(e){
+    var f = e.target.files[0];
+    if (!f) return;
+    $("musicHint").textContent = "Se încarcă „" + f.name + "”…";
+    decodeFile(f).then(function(buf){
+      state.musicBuf = buf; state.musicName = f.name;
+      $("musicHint").textContent = "Muzică încărcată: " + f.name + " · " + fmtT(buf.duration) +
+        ". Se repetă sau se taie la durata video-ului, cu fade out la final.";
+    }).catch(function(){
+      $("musicHint").textContent = "Nu am putut citi fișierul de muzică. Încearcă un MP3 sau WAV.";
+    });
+  });
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(function(){ drawAt(playhead.t); });
+  }
+}
+function applyFormat(){
+  var parts = $("format").value.split("x");
+  stage.width = parseInt(parts[0], 10);
+  stage.height = parseInt(parts[1], 10);
+}
+function updateSpeedLabel(){
+  $("speedVal").textContent = speed().toFixed(2).replace(".", ",") + "×";
+}
+function updateMusicLabel(){
+  $("musicVolVal").textContent = Math.round(parseFloat($("musicVol").value) * 100) + "%";
+}
+init();
+</script>
+</body>
+</html>
